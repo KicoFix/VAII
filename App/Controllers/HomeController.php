@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\Quiz;
 use Framework\Core\BaseController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
@@ -39,7 +40,11 @@ class HomeController extends BaseController
      */
     public function index(Request $request): Response
     {
-        return $this->html();
+        $quizzes = Quiz::getAll();
+
+        return $this->html([
+            'quizzes' => $quizzes
+        ]);
     }
 
     /**

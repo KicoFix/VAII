@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS quizzes (
+    quiz_id INT AUTO_INCREMENT PRIMARY KEY,
+    quiz_name VARCHAR(50) NOT NULL,
+    quiz_description VARCHAR(250) NOT NULL,
+    quiz_img VARCHAR(50) DEFAULT NULL
+);
