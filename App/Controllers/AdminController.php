@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\Quiz;
+use App\Models\Question;
 use Framework\Core\BaseController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
@@ -41,13 +42,25 @@ class AdminController extends BaseController
     public function index(Request $request): Response
     {
         $quizzes = Quiz::getAll();
+        $questions = Question::getAll();
+
+        $selectedQuizId = (int) $request->value('quiz_id');
+
+        if ($selectedQuizId > 0) {
+            $questions = array_filter($questions, function ($question) use ($selectedQuizId) {
+                return $question->getQuizId() === $selectedQuizId;
+            });
+        }
 
         return $this->html([
-            "quizzes" => $quizzes
+            "quizzes" => $quizzes,
+            "questions" => $questions,
+            "selectedQuizId" => $selectedQuizId
         ]);
     }
 
-    public function create(Request $request): Response
+    //toto je pre quizy
+    public function createquiz(Request $request): Response
     {
         $error = null;
         $success = null;
@@ -79,7 +92,7 @@ class AdminController extends BaseController
         ]);
     }
 
-    public function edit(Request $request): Response
+    public function editquiz(Request $request): Response
     {
         $id = (int) $request->value('id');
 
@@ -121,8 +134,7 @@ class AdminController extends BaseController
         ]);
     }
 
-
-    public function delete(Request $request): Response
+    public function deletequiz(Request $request): Response
     {
         if (!$request->isPost()) {
             return $this->redirect(
@@ -142,6 +154,120 @@ class AdminController extends BaseController
 
         if ($quiz !== null) {
             $quiz->delete();
+        }
+
+        return $this->redirect(
+            $this->url('admin.index')
+        );
+    }
+
+
+    //toto je pre questions
+    public function createquestion(Request $request): Response
+    {
+        $quizzes = Quiz::getAll();
+
+        $error = null;
+        $success = null;
+
+        if ($request->isPost()) {
+            $questionText = trim((string) $request->post('question_text'));
+
+            if ($questionText === '') {
+                $error = "Vyplň text otázky.";
+            } else {
+                $question = new Question();
+
+                $question->setFromRequest($request, [
+                    "quiz_id",
+                    "question_text",
+                    "answer_a",
+                    "answer_b",
+                    "answer_c",
+                    "answer_d",
+                    "correct_answer"
+                ]);
+
+                $question->save();
+
+                $success = "Otázka bola úspešne pridaná.";
+            }
+        }
+
+        return $this->html([
+            "quizzes" => $quizzes,
+            "error" => $error,
+            "success" => $success
+        ]);
+    }
+
+    public function editquestion(Request $request): Response
+    {
+        $id = (int) $request->value('id');
+
+        $question = Question::getOne($id);
+        $quizzes = Quiz::getAll();
+
+        if ($question === null) {
+            return $this->redirect($this->url('admin.index'));
+        }
+
+        $error = null;
+
+        if ($request->isPost()) {
+            $questionText = trim((string) $request->post('question_text'));
+
+            if ($questionText === '') {
+                $error = "Vyplň text otázky.";
+            } else {
+                $question->setFromRequest($request, [
+                    "quiz_id",
+                    "question_text",
+                    "answer_a",
+                    "answer_b",
+                    "answer_c",
+                    "answer_d",
+                    "correct_answer"
+                ]);
+
+                $question->save();
+
+                return $this->html([
+                    "question" => $question,
+                    "quizzes" => $quizzes,
+                    "error" => null,
+                    "success" => "Otázka bola úspešne upravená."
+                ]);
+            }
+        }
+
+        return $this->html([
+            "question" => $question,
+            "quizzes" => $quizzes,
+            "error" => $error
+        ]);
+    }
+
+    public function deletequestion(Request $request): Response
+    {
+        if (!$request->isPost()) {
+            return $this->redirect(
+                $this->url('admin.index')
+            );
+        }
+
+        $id = (int) $request->value('id');
+
+        if ($id <= 0) {
+            return $this->redirect(
+                $this->url('admin.index')
+            );
+        }
+
+        $question = Question::getOne($id);
+
+        if ($question !== null) {
+            $question->delete();
         }
 
         return $this->redirect(

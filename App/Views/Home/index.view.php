@@ -24,7 +24,7 @@
                 <p class="eyebrow">Vyberte si kategóriu</p>
                 <h2 id="categories-title">Dostupné kvízy</h2>
             </div>
-            <span class="section-note"><?php echo count($quizzes); ?> kvízov</span>
+            <span class="section-note"><?php echo count($quizzes); ?> kvízy</span>
         </div>
         <div class="quiz-grid">
             <?php if (empty($quizzes)): ?>
