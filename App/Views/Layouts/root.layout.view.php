@@ -43,14 +43,7 @@
             <a class="nav-link<?= $isHome ? ' active' : '' ?>"
                href="<?= $link->url('home.index') ?>"
                     <?= $isHome ? 'aria-current="page"' : '' ?>>Domov</a>
-
-            <a class="nav-link<?= $isQuiz ? ' active' : '' ?>"
-               href="<?= $link->url('home.quiz') ?>"
-                    <?= $isQuiz ? 'aria-current="page"' : '' ?>>Kvíz</a>
         </nav>
-<!--        <a class="nav-link" href="#kategorie">Kategórie</a>-->
-<!--        <a class="nav-link" href="#sutaz">Rebríček</a>-->
-<!--        <a class="nav-button" href="#prihlasenie">Prihlásiť sa</a>-->
     </nav>
 </header>
 <div class="container-fluid mt-3">

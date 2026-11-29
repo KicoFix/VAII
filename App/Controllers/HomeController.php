@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\Quiz;
+use App\Models\Question;
 use Framework\Core\BaseController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
@@ -57,6 +58,23 @@ class HomeController extends BaseController
      */
     public function quiz(Request $request): Response
     {
-        return $this->html();
+        $quizId = (int) $request->value('id');
+
+        $quiz = Quiz::getOne($quizId);
+
+        if ($quiz === null) {
+            return $this->redirect($this->url('home.index'));
+        }
+
+        $questions = Question::getAll(
+            'quiz_id = ?',
+            [$quizId],
+            'question_id ASC'
+        );
+
+        return $this->html([
+            'quiz' => $quiz,
+            'questions' => $questions
+        ]);
     }
 }

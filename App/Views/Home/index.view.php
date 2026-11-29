@@ -51,13 +51,8 @@
                             <?php else: ?>
                             <?php endif; ?>
                         </div>
-                        <section class="leaderboard" aria-label="Najlepší hráči">
-                            <h4>Najlepší hráči</h4>
-                            <p>Rebríček hráčov bude čoskoro dostupný.</p>
-                        </section>
-                        <a class="primary-button"
-                           href="<?= $link->url('quiz.index', ['id' => $quiz->getQuizId()]) ?>">
-                            Spustiť kvíz <span aria-hidden="true">→</span>
+                        <a class="primary-button" href="<?= $link->url('home.quiz', ['id' => $quiz->getQuizId()]) ?>">
+                            Spustiť kvíz
                         </a>
                     </article>
                 <?php endforeach; ?>
