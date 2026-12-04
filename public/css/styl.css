@@ -833,10 +833,12 @@ h1, h2, h3 {
     margin-left: auto;
 }
 
-/* Zobrazenie odpovedí aj na menších obrazovkách */
 @media (max-width: 600px) {
     .answer-options {
         grid-template-columns: 1fr;
     }
 }
 
+.full-height {
+    min-height: 84vh;
+}

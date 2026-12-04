@@ -8,6 +8,8 @@ use Framework\Core\BaseController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 use Framework\Http\Responses\ViewResponse;
+use App\Models\User;
+
 
 /**
  * Class AuthController
@@ -49,7 +51,11 @@ class AuthController extends BaseController
         if ($request->hasValue('submit')) {
             $logged = $this->app->getAuthenticator()->login($request->value('username'), $request->value('password'));
             if ($logged) {
-                return $this->redirect($this->url("admin.index"));
+                $user = $this->app->getAuthenticator()->getUser()->getIdentity();
+                if ($user->getRole() === 'admin') {
+                    return $this->redirect($this->url("admin.index"));
+                }
+                return $this->redirect($this->url("home.index"));
             }
         }
 
@@ -68,6 +74,47 @@ class AuthController extends BaseController
     public function logout(Request $request): Response
     {
         $this->app->getAuthenticator()->logout();
-        return $this->html();
+        return $this->redirect($this->url("home.index"));
     }
+
+    //register user
+    public function register(Request $request): Response
+    {
+        $error = null;
+
+        if ($request->isPost()) {
+            $username = trim((string) $request->post('username'));
+            $password = (string) $request->post('password');
+            $passwordConfirm = (string) $request->post('password_confirm');
+
+            if ($username === '' || $password === '' || $passwordConfirm === '') {
+                $error = 'Vyplň všetky polia.';
+            } elseif (strlen($username) < 3 || strlen($username) > 50) {
+                $error = 'Používateľské meno musí mať 3 až 50 znakov.';
+            } elseif (strlen($password) < 8) {
+                $error = 'Heslo musí obsahovať aspoň 8 znakov.';
+            } elseif ($password !== $passwordConfirm) {
+                $error = 'Heslá sa nezhodujú.';
+            } else {
+                $existingUsers = User::getAll('username = ?', [$username]);
+
+                if (!empty($existingUsers)) {
+                    $error = 'Toto používateľské meno už existuje.';
+                } else {
+                    $user = new User();
+                    $user->setUsername($username);
+                    $user->setPassword(password_hash($password, PASSWORD_DEFAULT));
+                    $user->setRole('user');
+                    $user->save();
+
+                    return $this->redirect($this->url('auth.login'));
+                }
+            }
+        }
+
+        return $this->html([
+            'error' => $error
+        ]);
+    }
+
 }

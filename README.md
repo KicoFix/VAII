@@ -120,3 +120,17 @@ Jedna kategória môže mať viacero pokusov používateľov. Ide o vzťah **1:N
 - vizualizácia výsledkov pomocou grafov,
 - import otázok z externého API,
 - použitie JavaScript frameworku.
+
+
+### prihlasovacie mená a heslá testovacích používateľov
+admin:
+    meno: admin
+    heslo: admin
+
+user:
+    meno: student1
+    heslo: student1
+    meno: student2
+    heslo: student2
+    meno: student3
+    heslo: student3

@@ -39,14 +39,26 @@
 
     ?>
     <nav class="site-nav" aria-label="Hlavná navigácia">
-        <nav class="site-nav" aria-label="Hlavná navigácia">
-            <a class="nav-link<?= $isHome ? ' active' : '' ?>"
-               href="<?= $link->url('home.index') ?>"
-                    <?= $isHome ? 'aria-current="page"' : '' ?>>Domov</a>
-        </nav>
+        <a class="nav-link<?= $isHome ? ' active' : '' ?>"
+           href="<?= $link->url('home.index') ?>"
+                <?= $isHome ? 'aria-current="page"' : '' ?>>
+            Domov
+        </a>
+        <?php if ($user->isLoggedIn()): ?>
+            <span class="nav-link">
+                Prihlásený: <strong><?= htmlspecialchars($user->getName(), ENT_QUOTES, 'UTF-8') ?></strong>
+            </span>
+            <a class="nav-link" href="<?= $link->url('auth.logout') ?>">
+                Odhlásiť sa
+            </a>
+        <?php else: ?>
+            <a class="nav-link" href="<?= $link->url('auth.login') ?>">
+                Prihlásiť sa
+            </a>
+        <?php endif; ?>
     </nav>
 </header>
-<div class="container-fluid mt-3">
+<div class="container-fluid full-height">
     <div class="web-content">
         <?= $contentHTML ?>
     </div>

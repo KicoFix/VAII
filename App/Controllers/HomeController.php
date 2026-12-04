@@ -29,6 +29,10 @@ class HomeController extends BaseController
      */
     public function authorize(Request $request, string $action): bool
     {
+        if ($action === 'quiz') {
+            return $this->user->isLoggedIn();
+        }
+
         return true;
     }
 
@@ -69,7 +73,7 @@ class HomeController extends BaseController
         $questions = Question::getAll(
             'quiz_id = ?',
             [$quizId],
-            'question_id ASC'
+            'Rand()'
         );
 
         return $this->html([

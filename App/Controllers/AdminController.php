@@ -29,7 +29,20 @@ class AdminController extends BaseController
      */
     public function authorize(Request $request, string $action): bool
     {
-        return $this->user->isLoggedIn();
+        if (!$this->user->isLoggedIn()) {
+            return false;
+        }
+
+        $identity = $this->user->getIdentity();
+        if (!$identity instanceof \App\Models\User) {
+            return false;
+        }
+
+        if (!$identity->isAdmin()) {
+            header('Location: ' . $this->url('home.index'));
+            exit;
+        }
+        return true;
     }
 
     /**
